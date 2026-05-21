@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Institute of Networking Solutions - Fee Receipt</title>
+  <style>
+    :root{--green:#0a7f3a;--muted:#666}
+    body{font-family: 'Segoe UI', Roboto, Arial, sans-serif; background:#f3f3f3; padding:20px}
+    .receipt{max-width:900px;margin:0 auto;background:#fff;padding:18px;border:1px solid #dcdcdc;box-shadow:0 2px 6px rgba(0,0,0,0.06)}
+    header{background:var(--green);color:#fff;padding:14px 18px;border-radius:3px}
+    header h1{margin:0;font-size:26px;letter-spacing:6px}
+    .top{display:flex;align-items:center;gap:18px;padding:18px}
+    .logo{width:90px;height:90px;border-radius:50%;background:var(--green);display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700}
+    .org{flex:1}
+    .org h2{margin:0;font-size:24px}
+    .meta{min-width:220px}
+    .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:6px 0}
+    label{display:block;font-size:13px;color:var(--muted);margin-bottom:4px}
+    input[type=text], input[type=date], textarea, select{width:100%;padding:8px;border:1px solid #cfcfcf;border-radius:4px;font-size:15px}
+    textarea{min-height:60px;resize:vertical}
+    .row{display:flex;gap:10px}
+    .full{grid-column:1/-1}
+    .right{text-align:right}
+    .small{font-size:13px;color:var(--muted)}
+    .payment-methods{display:flex;gap:10px;align-items:center}
+    .actions{display:flex;gap:8px;justify-content:flex-end;margin-top:12px}
+    button{background:var(--green);color:#fff;border:none;padding:8px 12px;border-radius:4px;cursor:pointer}
+    button.secondary{background:#666}
+    @media print{
+      body{background:transparent;padding:0}
+      .receipt{box-shadow:none;border:0;margin:0}
+      .actions{display:none}
+    }
+    .watermark{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);opacity:0.04;font-size:120px;color:#0a7f3a;pointer-events:none}
+  </style>
+</head>
+<body>
+  <div class="receipt" id="receipt">
+    <header>
+      <h1>ACKNOWLEDGEMENT</h1>
+    </header>
+
+    <div class="top">
+      <div class="logo">INS</div>
+      <div class="org">
+        <h2>Institute Of Networking Solutions</h2>
+        <div class="small">343 2nd Floor Indra Vihar near GTB Nagar - 110009</div>
+      </div>
+      <div class="meta">
+        <div><label>Receipt No.</label><input id="receiptNo" type="text" placeholder="e.g. 0012"></div>
+        <div style="margin-top:8px"><label>Date</label><input id="date" type="date"></div>
+      </div>
+    </div>
+
+    <form id="form">
+      <div class="grid">
+        <div>
+          <label>Course Name</label>
+          <input id="course" type="text" placeholder="Course name">
+        </div>
+        <div>
+          <label>Roll No.</label>
+          <input id="roll" type="text" placeholder="Roll number">
+        </div>
+
+        <div>
+          <label>Received From</label>
+          <input id="receivedFrom" type="text" placeholder="Student/Parent name">
+        </div>
+        <div>
+          <label>Phone No.</label>
+          <input id="phone" type="text" placeholder="Mobile number">
+        </div>
+
+        <div class="full">
+          <label>Address</label>
+          <textarea id="address" placeholder="Address"></textarea>
+        </div>
+
+        <div>
+          <label>Session</label>
+          <input id="session" type="text" placeholder="e.g. 2025">
+        </div>
+        <div>
+          <label>Amount (in figures)</label>
+          <input id="amount" type="text" placeholder="e.g. 10000">
+        </div>
+
+        <div class="full">
+          <label>Amount in Words</label>
+          <input id="amountWords" type="text" placeholder="Ten thousand only">
+        </div>
+
+        <div>
+          <label>Total Fees</label>
+          <input id="totalFees" type="text" placeholder="e.g. 45000">
+        </div>
+        <div>
+          <label>Total Paid</label>
+          <input id="totalPaid" type="text" placeholder="e.g. 10000">
+        </div>
+
+        <div>
+          <label>Balance</label>
+          <input id="balance" type="text" placeholder="e.g. 35000">
+        </div>
+        <div>
+          <label>Auth Signature</label>
+          <input id="authSig" type="text" placeholder="Authorized signatory">
+        </div>
+
+        <div class="full">
+          <label>Payment Method</label>
+          <div class="payment-methods">
+            <label><input type="checkbox" name="pm" value="Cash"> Cash</label>
+            <label><input type="checkbox" name="pm" value="PhonePe"> PhonePe</label>
+            <label><input type="checkbox" name="pm" value="Paytm"> Paytm</label>
+            <label><input type="checkbox" name="pm" value="GPay"> GPay</label>
+          </div>
+        </div>
+
+      </div>
+
+      <div style="margin-top:12px;display:flex;justify-content:space-between;align-items:center">
+        <div class="small">1. Cheque subject to realisation. 2. This receipt must be produced on demand. 3. Money once paid is not refundable.</div>
+        <div class="small">Date printed: <span id="printedOn"></span></div>
+      </div>
+
+      <div class="actions">
+        <button type="button" onclick="printReceipt()">Print / Export to PDF</button>
+        <button type="button" class="secondary" onclick="clearForm()">Clear</button>
+        <button type="button" class="secondary" onclick="fillSample()">Fill Sample</button>
+      </div>
+    </form>
+
+    <div class="watermark">INS</div>
+  </div>
+
+  <script>
+    function printReceipt(){
+      // update printed-on
+      document.getElementById('printedOn').textContent = new Date().toLocaleString();
+      // hide interactive elements that shouldn't print (buttons are hidden via @media print)
+      window.print();
+    }
+    function clearForm(){
+      document.getElementById('form').reset();
+      document.getElementById('printedOn').textContent = '';
+    }
+    function fillSample(){
+      document.getElementById('receiptNo').value = '0001';
+      document.getElementById('date').value = new Date().toISOString().slice(0,10);
+      document.getElementById('course').value = 'ACCN/P';
+      document.getElementById('roll').value = 'NL/647/06/22';
+      document.getElementById('receivedFrom').value = 'Jalin';
+      document.getElementById('phone').value = '8076946132';
+      document.getElementById('address').value = 'A-Block, Janviro, Nawafgarh, South West Delhi';
+      document.getElementById('session').value = '2022';
+      document.getElementById('amount').value = '10000';
+      document.getElementById('amountWords').value = 'Ten thousand only';
+      document.getElementById('totalFees').value = '45000';
+      document.getElementById('totalPaid').value = '10000';
+      document.getElementById('balance').value = '35000';
+      document.getElementById('authSig').value = '';
+    }
+  </script>
+</body>
+</html>
